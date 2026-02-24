@@ -1,5 +1,6 @@
 import { prisma } from "@/src/lib/prisma";
 import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
 import { SECRET } from "@/src/lib/constants";
 
 export type DecodedToken = { 
@@ -34,7 +35,7 @@ export class AuthService {
     const newUser = await prisma.user.create({
       data: {
         email,
-        password, // Plain text as intended for the vulnerability
+        password: await bcrypt.hash(password, 10),
         username,
         balance: 100.0,
       },
@@ -66,8 +67,9 @@ export class AuthService {
       }
     }
 
-    // Check password (Plain text comparison)
-    if (user.password !== password) {
+    // Check password using bcrypt
+    const passwordMatch = await bcrypt.compare(password, user.password);
+    if (!passwordMatch) {
       return { 
         success: false, 
         message: "Password is incorrect", 

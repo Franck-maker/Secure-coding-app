@@ -1,5 +1,5 @@
 import { prisma } from "@/src/lib/prisma";
-import { SECRET } from '@/src/lib/constants';
+import bcrypt from "bcrypt";
 
 /**
  * Seed the database with 2 users and 1 transaction.
@@ -14,12 +14,12 @@ async function main() {
   const users = await prisma.user.createManyAndReturn({
     data: [{
       email: 'test@ema.il',
-      password: encrypt("12345"),
+      password: await encrypt("12345"),
       balance: 1000,
     },
     {
       email: 'admin@ema.il',
-      password: encrypt("12345"),
+      password: await encrypt("12345"),
       balance: 0,
       isAdmin: true,
     }],
@@ -37,10 +37,8 @@ async function main() {
   console.log('Database seeded successfully');
 }
 
-const encrypt = (password: string) => {
-  // FIXME: Insecure "encryption"
-  // return jwt.sign({ password }, SECRET, { expiresIn: '1h' });
-  return password;
+const encrypt = async (password: string) => {
+  return await bcrypt.hash(password, 10);
 }
 
 main()
